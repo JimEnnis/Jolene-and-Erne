@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kenvil Avenue Derby</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .title {
+            font-size: 2.5em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .race-container {
+            width: 90%;
+            max-width: 1200px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            padding: 40px 20px;
+            position: relative;
+        }
+
+        .street-view {
+            width: 100%;
+            height: 400px;
+            background: linear-gradient(to bottom, #7c9885 0%, #8fad96 50%, #7c9885 100%);
+            border: 3px solid #5a6b5e;
+            border-radius: 10px;
+            position: relative;
+            overflow: visible;
+        }
+
+        /* Main road - Kenvil Avenue (horizontal) */
+        .road {
+            width: 100%;
+            height: 80px;
+            background: #4a4a4a;
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            border-top: 3px solid #333;
+            border-bottom: 3px solid #333;
+        }
+
+        .road-lines {
+            width: 100%;
+            height: 4px;
+            background: repeating-linear-gradient(
+                to right,
+                #FFD700 0px,
+                #FFD700 30px,
+                transparent 30px,
+                transparent 60px
+            );
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        /* Julian Way (vertical from bottom, touches Kenvil Avenue) */
+        .julian-way {
+            width: 60px;
+            height: calc(50% + 40px);
+            background: #4a4a4a;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 0;
+            border-left: 3px solid #333;
+            border-right: 3px solid #333;
+        }
+
+        .julian-way-lines {
+            width: 4px;
+            height: 100%;
+            background: repeating-linear-gradient(
+                to bottom,
+                #FFD700 0px,
+                #FFD700 20px,
+                transparent 20px,
+                transparent 40px
+            );
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        /* Houses */
+        .house {
+            position: absolute;
+            width: 40px;
+            height: 50px;
+        }
+
+        .house-structure {
+            width: 40px;
+            height: 30px;
+            background: #8B4513;
+            position: absolute;
+            bottom: 0;
+            border: 2px solid #654321;
+        }
+
+        .house-roof {
+            width: 0;
+            height: 0;
+            border-left: 22px solid transparent;
+            border-right: 22px solid transparent;
+            border-bottom: 25px solid #DC143C;
+            position: absolute;
+            top: 0;
+            left: -2px;
+        }
+
+        .house-door {
+            width: 12px;
+            height: 16px;
+            background: #654321;
+            position: absolute;
+            bottom: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .house-window {
+            width: 8px;
+            height: 8px;
+            background: #87CEEB;
+            position: absolute;
+            top: 8px;
+        }
+
+        .window-left { left: 6px; }
+        .window-right { right: 6px; }
+
+        .house-label {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7em;
+            font-weight: bold;
+            color: #2c3e50;
+            white-space: nowrap;
+            background: rgba(255,255,255,0.9);
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        #jolene-house {
+            bottom: 75px;
+            left: calc(50% - 100px);
+        }
+
+        #erne-house {
+            bottom: 75px;
+            left: calc(50% + 60px);
+        }
+
+        .location-marker {
+            position: absolute;
+            top: 10px;
+            font-size: 0.85em;
+            font-weight: bold;
+            color: #2c3e50;
+            background: rgba(255,255,255,0.9);
+            padding: 5px 10px;
+            border-radius: 5px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            z-index: 5;
+        }
+
+        .start-marker {
+            right: 10px;
+        }
+
+        .finish-marker {
+            left: 10px;
+        }
+
+        .julian-marker {
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            top: auto;
+        }
+
+        .dog {
+            position: absolute;
+            width: 80px;
+            height: 60px;
+            transition: left 1s ease-in-out;
+            z-index: 3;
+        }
+
+        #erne {
+            top: 35%;
+            left: 92%;
+        }
+
+        #jolene {
+            top: 45%;
+            left: 92%;
+        }
+
+        .dog-body {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Separate containers for flippable and non-flippable parts */
+        .dog-flippable {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transform: scaleX(1);
+        }
+
+        .dog-letter {
+            position: absolute;
+            font-weight: bold;
+            font-size: 20px;
+            font-family: Arial, sans-serif;
+            bottom: 20px;
+            left: 32px;
+            z-index: 2;
+        }
+
+        /* Border Collie (Erne) */
+        .collie .body {
+            width: 50px;
+            height: 30px;
+            background: #1a1a1a;
+            border-radius: 15px;
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+        }
+
+        .collie .dog-letter {
+            color: white;
+        }
+
+        .collie .head {
+            width: 30px;
+            height: 25px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 20px;
+            left: 5px;
+        }
+
+        .collie .snout {
+            width: 15px;
+            height: 12px;
+            background: white;
+            border-radius: 40%;
+            position: absolute;
+            bottom: 18px;
+            left: -8px;
+        }
+
+        .collie .ear {
+            width: 12px;
+            height: 15px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            position: absolute;
+            top: 2px;
+        }
+
+        .collie .ear-left { left: 3px; }
+        .collie .ear-right { right: 3px; }
+
+        .collie .tail {
+            width: 30px;
+            height: 15px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 15px;
+            right: -5px;
+            transform: rotate(-20deg);
+        }
+
+        .collie .leg {
+            width: 8px;
+            height: 18px;
+            background: #1a1a1a;
+            position: absolute;
+            bottom: 0;
+            border-radius: 0 0 4px 4px;
+        }
+
+        .collie .leg1 { left: 20px; }
+        .collie .leg2 { left: 32px; }
+        .collie .leg3 { left: 44px; }
+        .collie .leg4 { left: 56px; }
+
+        /* Labrador (Jolene) */
+        .lab .body {
+            width: 50px;
+            height: 30px;
+            background: #FFD700;
+            border-radius: 15px;
+            position: absolute;
+            bottom: 10px;
+            left: 15px;
+        }
+
+        .lab .dog-letter {
+            color: #333;
+        }
+
+        .lab .head {
+            width: 30px;
+            height: 25px;
+            background: #FFD700;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 20px;
+            left: 5px;
+        }
+
+        .lab .snout {
+            width: 18px;
+            height: 14px;
+            background: #FFA500;
+            border-radius: 40%;
+            position: absolute;
+            bottom: 18px;
+            left: -10px;
+        }
+
+        .lab .ear {
+            width: 15px;
+            height: 20px;
+            background: #DAA520;
+            border-radius: 50%;
+            position: absolute;
+            top: 8px;
+        }
+
+        .lab .ear-left { left: 0px; transform: rotate(-20deg); }
+        .lab .ear-right { right: 0px; transform: rotate(20deg); }
+
+        .lab .tail {
+            width: 30px;
+            height: 18px;
+            background: #FFD700;
+            border-radius: 50%;
+            position: absolute;
+            bottom: 15px;
+            right: -5px;
+            transform: rotate(-30deg);
+        }
+
+        .lab .leg {
+            width: 9px;
+            height: 18px;
+            background: #FFD700;
+            position: absolute;
+            bottom: 0;
+            border-radius: 0 0 5px 5px;
+        }
+
+        .lab .leg1 { left: 20px; }
+        .lab .leg2 { left: 32px; }
+        .lab .leg3 { left: 44px; }
+        .lab .leg4 { left: 56px; }
+
+        .running .leg1, .running .leg4 {
+            animation: legRun 0.4s infinite;
+        }
+
+        .running .leg2, .running .leg3 {
+            animation: legRun 0.4s infinite 0.2s;
+        }
+
+        @keyframes legRun {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .countdown {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 5em;
+            font-weight: bold;
+            color: #ff4444;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.3);
+            z-index: 10;
+            display: none;
+            animation: pulse 0.5s ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.2); }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .race-button {
+            background: linear-gradient(to bottom, #4CAF50, #45a049);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.5em;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            transition: all 0.3s;
+        }
+
+        .race-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 7px 20px rgba(0,0,0,0.4);
+        }
+
+        .race-button:active {
+            transform: translateY(0);
+        }
+
+        .race-button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .winner-message {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #ff6b6b;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+            animation: winnerAppear 0.5s ease-out;
+        }
+
+        @keyframes winnerAppear {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .title { font-size: 1.8em; }
+            .subtitle { font-size: 1em; }
+            .street-view { height: 350px; }
+            .dog { width: 60px; height: 45px; }
+            .countdown { font-size: 3em; }
+            .race-button { padding: 12px 30px; font-size: 1.2em; }
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title">🐾 Kenvil Avenue Derby: Erne 🐕‍🦺 vs Jolene 🦮 🐾</h1>
+    <p class="subtitle">Succasunna, NJ</p>
+
+    <div class="race-container">
+        <div class="street-view">
+            <div class="location-marker start-marker">Main Street</div>
+            <div class="location-marker finish-marker">Route 46</div>
+            <div class="location-marker julian-marker">Julian Way</div>
+
+            <!-- Julian Way (bottom vertical road) -->
+            <div class="julian-way">
+                <div class="julian-way-lines"></div>
+            </div>
+
+            <!-- Main road - Kenvil Avenue -->
+            <div class="road">
+                <div class="road-lines"></div>
+            </div>
+
+            <!-- Houses -->
+            <div class="house" id="jolene-house">
+                <div class="house-roof"></div>
+                <div class="house-structure">
+                    <div class="house-window window-left"></div>
+                    <div class="house-window window-right"></div>
+                    <div class="house-door"></div>
+                </div>
+                <div class="house-label">Jolene's House</div>
+            </div>
+
+            <div class="house" id="erne-house">
+                <div class="house-roof"></div>
+                <div class="house-structure">
+                    <div class="house-window window-left"></div>
+                    <div class="house-window window-right"></div>
+                    <div class="house-door"></div>
+                </div>
+                <div class="house-label">Erne's House</div>
+            </div>
+
+            <div class="countdown" id="countdown"></div>
+
+            <div class="dog" id="erne">
+                <div class="dog-body collie">
+                    <div class="dog-flippable">
+                        <div class="head">
+                            <div class="ear ear-left"></div>
+                            <div class="ear ear-right"></div>
+                            <div class="snout"></div>
+                        </div>
+                        <div class="body"></div>
+                        <div class="tail"></div>
+                        <div class="leg leg1"></div>
+                        <div class="leg leg2"></div>
+                        <div class="leg leg3"></div>
+                        <div class="leg leg4"></div>
+                    </div>
+                    <span class="dog-letter">E</span>
+                </div>
+            </div>
+
+            <div class="dog" id="jolene">
+                <div class="dog-body lab">
+                    <div class="dog-flippable">
+                        <div class="head">
+                            <div class="ear ear-left"></div>
+                            <div class="ear ear-right"></div>
+                            <div class="snout"></div>
+                        </div>
+                        <div class="body"></div>
+                        <div class="tail"></div>
+                        <div class="leg leg1"></div>
+                        <div class="leg leg2"></div>
+                        <div class="leg leg3"></div>
+                        <div class="leg leg4"></div>
+                    </div>
+                    <span class="dog-letter">J</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="race-button" id="raceButton">Start Race!</button>
+        </div>
+
+        <div class="winner-message" id="winnerMessage"></div>
+    </div>
+
+    <script>
+        const erne = document.getElementById('erne');
+        const jolene = document.getElementById('jolene');
+        const raceButton = document.getElementById('raceButton');
+        const countdown = document.getElementById('countdown');
+        const winnerMessage = document.getElementById('winnerMessage');
+
+        let isRacing = false;
+        let ernePosition = 0;
+        let jolenePosition = 0;
+        const totalCheckpoints = 20;
+        const checkpointInterval = 1000; // 1 second per checkpoint
+
+        // Text-to-speech function with better voice selection
+        function speak(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+
+                // Try to get available voices
+                const voices = window.speechSynthesis.getVoices();
+
+                // Prefer a female voice that sounds clearer
+                const preferredVoice = voices.find(voice =>
+                    voice.name.includes('Samantha') ||
+                    voice.name.includes('Karen') ||
+                    voice.name.includes('Google US English') ||
+                    voice.name.includes('Microsoft Zira') ||
+                    (voice.lang.startsWith('en') && voice.name.includes('Female'))
+                );
+
+                if (preferredVoice) {
+                    utterance.voice = preferredVoice;
+                }
+
+                utterance.rate = 0.9;
+                utterance.pitch = 1.1;
+                utterance.volume = 1.0;
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // Load voices when they become available
+        if ('speechSynthesis' in window) {
+            speechSynthesis.onvoiceschanged = function() {
+                // Voices are now loaded
+            };
+        }
+
+        function resetPositions() {
+            ernePosition = 0;
+            jolenePosition = 0;
+            erne.style.left = '92%';
+            jolene.style.left = '92%';
+        }
+
+        function updateDogPosition(dog, position) {
+            const progressPercent = position / totalCheckpoints;
+            const leftPosition = 92 - (progressPercent * 90); // 92% to 2%
+            dog.style.left = leftPosition + '%';
+        }
+
+        // Create beep sounds using Web Audio API
+        function playBeep(frequency, duration) {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+
+            oscillator.frequency.value = frequency;
+            oscillator.type = 'sine';
+
+            gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration);
+
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+
+        async function showCountdown() {
+            const messages = ['Ready!', 'Set!', 'Go!'];
+            const frequencies = [600, 700, 900]; // Different pitch for each beep
+
+            for (let i = 0; i < messages.length; i++) {
+                countdown.textContent = messages[i];
+                countdown.style.display = 'block';
+                countdown.style.animation = 'none';
+                setTimeout(() => {
+                    countdown.style.animation = 'pulse 0.5s ease-in-out';
+                }, 10);
+
+                // Play beep sound
+                playBeep(frequencies[i], 0.15);
+
+                await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+
+            countdown.style.display = 'none';
+        }
+
+        function startRunningAnimation() {
+            erne.querySelector('.dog-flippable').classList.add('running');
+            jolene.querySelector('.dog-flippable').classList.add('running');
+        }
+
+        function stopRunningAnimation() {
+            erne.querySelector('.dog-flippable').classList.remove('running');
+            jolene.querySelector('.dog-flippable').classList.remove('running');
+        }
+
+        async function startRace() {
+            if (isRacing) return;
+
+            isRacing = true;
+            raceButton.disabled = true;
+            winnerMessage.style.display = 'none';
+            resetPositions();
+
+            await showCountdown();
+            startRunningAnimation();
+
+            const raceInterval = setInterval(() => {
+                // Random movement: 70% chance to advance, 30% chance to pause
+                if (Math.random() > 0.3) {
+                    ernePosition++;
+                    updateDogPosition(erne, ernePosition);
+                }
+
+                if (Math.random() > 0.3) {
+                    jolenePosition++;
+                    updateDogPosition(jolene, jolenePosition);
+                }
+
+                // Check for winner
+                if (ernePosition >= totalCheckpoints || jolenePosition >= totalCheckpoints) {
+                    clearInterval(raceInterval);
+                    stopRunningAnimation();
+
+                    let winner;
+                    if (ernePosition >= totalCheckpoints && jolenePosition >= totalCheckpoints) {
+                        // It's a tie, pick randomly
+                        winner = Math.random() > 0.5 ? 'Erne' : 'Jolene';
+                    } else if (ernePosition >= totalCheckpoints) {
+                        winner = 'Erne';
+                    } else {
+                        winner = 'Jolene';
+                    }
+
+                    // Ensure winner reaches the end
+                    if (winner === 'Erne') {
+                        ernePosition = totalCheckpoints;
+                        updateDogPosition(erne, ernePosition);
+                    } else {
+                        jolenePosition = totalCheckpoints;
+                        updateDogPosition(jolene, jolenePosition);
+                    }
+
+                    // Announce winner with voice
+                    if (winner === 'Jolene') {
+                        speak('Yay! Jolene wins!');
+                        winnerMessage.textContent = `Jolene wins! 🏆`;
+                    } else {
+                        speak('Jolene let Ernie win!');
+                        winnerMessage.textContent = `Erne wins! 🏆`;
+                    }
+
+                    winnerMessage.style.display = 'block';
+
+                    raceButton.textContent = 'Race Again!';
+                    raceButton.disabled = false;
+                    isRacing = false;
+                }
+            }, checkpointInterval);
+        }
+
+        raceButton.addEventListener('click', startRace);
+    </script>
+</body>
+</html>
